@@ -65,7 +65,7 @@ currently implemented by this package.
   - [x] Show
   - [x] List
   - [x] Create
-  - [ ] Update
+  - [x] Update
   - [x] Delete
 - [ ] Library Entry Logs
 

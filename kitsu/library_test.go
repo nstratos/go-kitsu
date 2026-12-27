@@ -371,6 +371,73 @@ func deepEqual(t *testing.T, got, want interface{}, message string) {
 	}
 }
 
+func TestLibraryService_Update(t *testing.T) {
+	setup()
+	defer teardown()
+
+	mux.HandleFunc("/"+defaultAPIVersion+"library-entries/1644", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, "PATCH")
+		testHeader(t, r, "Accept", defaultMediaType)
+		testHeader(t, r, "Content-Type", defaultMediaType)
+		testFormValues(t, r, values{"include": "anime"})
+
+		var body map[string]interface{}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Error(err)
+		}
+		want := map[string]interface{}{
+			"data": map[string]interface{}{
+				"type": "libraryEntries",
+				"id":   "1644",
+				"attributes": map[string]interface{}{
+					"progress": float64(0),
+					"private":  false,
+					"notes":    "",
+				},
+			},
+		}
+		deepEqual(t, body, want, "update request mismatch")
+		fmt.Fprint(w, `{"data":{"type":"libraryEntries","id":"1644","attributes":{"status":"planned"}}}`)
+	})
+
+	progress, private, notes := 0, false, ""
+	got, _, err := client.Library.Update(&LibraryEntryUpdate{
+		ID: "1644", Progress: &progress, Private: &private, Notes: &notes,
+	}, Include("anime"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	deepEqual(t, got, &LibraryEntry{ID: "1644", Status: LibraryEntryStatusPlanned}, "updated entry mismatch")
+}
+
+func TestLibraryService_UpdateMissingID(t *testing.T) {
+	setup()
+	defer teardown()
+
+	for _, changes := range []*LibraryEntryUpdate{nil, {}} {
+		got, resp, err := client.Library.Update(changes)
+		if err == nil || got != nil || resp != nil {
+			t.Errorf("Update(%v) returned %v, %v, %v, want an error before sending a request", changes, got, resp, err)
+		}
+	}
+}
+
+func TestLibraryService_UpdateError(t *testing.T) {
+	setup()
+	defer teardown()
+
+	mux.HandleFunc("/"+defaultAPIVersion+"library-entries/1644", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusForbidden)
+		fmt.Fprint(w, `{"errors":[{"title":"Forbidden"}]}`)
+	})
+
+	progress := 7
+	got, resp, err := client.Library.Update(&LibraryEntryUpdate{ID: "1644", Progress: &progress})
+	if err == nil || got != nil || resp == nil || resp.StatusCode != http.StatusForbidden {
+		t.Errorf("Update returned %v, %v, %v, want nil entry and forbidden response with error", got, resp, err)
+	}
+}
+
 func TestLibraryService_Delete(t *testing.T) {
 	setup()
 	defer teardown()

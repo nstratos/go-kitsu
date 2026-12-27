@@ -93,6 +93,40 @@ func (s *LibraryService) Create(e *LibraryEntry, opts ...URLOption) (*LibraryEnt
 	return entry, resp, nil
 }
 
+// LibraryEntryUpdate contains the ID of the entry to update and the fields to
+// change. A nil field leaves the existing value unchanged. Use a pointer to a
+// zero value to reset progress, clear notes or disable a flag.
+type LibraryEntryUpdate struct {
+	ID             string  `jsonapi:"primary,libraryEntries"`
+	Status         *string `jsonapi:"attr,status,omitempty"`
+	Progress       *int    `jsonapi:"attr,progress,omitempty"`
+	Reconsuming    *bool   `jsonapi:"attr,reconsuming,omitempty"`
+	ReconsumeCount *int    `jsonapi:"attr,reconsumeCount,omitempty"`
+	Notes          *string `jsonapi:"attr,notes,omitempty"`
+	Private        *bool   `jsonapi:"attr,private,omitempty"`
+	Rating         *string `jsonapi:"attr,rating,omitempty"`
+}
+
+// Update applies changes to a library entry and returns the updated entry.
+// This method needs authentication.
+func (s *LibraryService) Update(changes *LibraryEntryUpdate, opts ...URLOption) (*LibraryEntry, *Response, error) {
+	if changes == nil || changes.ID == "" {
+		return nil, nil, fmt.Errorf("library entry ID is required")
+	}
+	u := defaultAPIVersion + "library-entries/" + changes.ID
+	req, err := s.client.NewRequest("PATCH", u, changes, opts...)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	entry := new(LibraryEntry)
+	resp, err := s.client.Do(req, entry)
+	if err != nil {
+		return nil, resp, err
+	}
+	return entry, resp, nil
+}
+
 // Delete deletes a library entry. This method needs authentication.
 func (s *LibraryService) Delete(id string, opts ...URLOption) (*Response, error) {
 	u := defaultAPIVersion + "library-entries/" + id
