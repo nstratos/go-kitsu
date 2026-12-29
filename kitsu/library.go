@@ -27,7 +27,7 @@ type LibraryEntry struct {
 	ReconsumeCount int    `jsonapi:"attr,reconsumeCount,omitempty"` // How many times the media has been reconsumed, e.g. 0.
 	Notes          string `jsonapi:"attr,notes,omitempty"`          // Note attached to this entry, e.g. Very Interesting!
 	Private        bool   `jsonapi:"attr,private,omitempty"`        // Whether this entry is hidden from the public, e.g. false.
-	Rating         string `jsonapi:"attr,rating,omitempty"`         // User rating out of 5.0.
+	RatingTwenty   *int   `jsonapi:"attr,ratingTwenty,omitempty"`   // User rating from 2 to 20, or nil if unrated.
 	UpdatedAt      string `jsonapi:"attr,updatedAt,omitempty"`      // When the entry was last updated, e.g. 2016-11-12T03:35:00.064Z.
 
 	// Relationships.
@@ -104,7 +104,10 @@ type LibraryEntryUpdate struct {
 	ReconsumeCount *int    `jsonapi:"attr,reconsumeCount,omitempty"`
 	Notes          *string `jsonapi:"attr,notes,omitempty"`
 	Private        *bool   `jsonapi:"attr,private,omitempty"`
-	Rating         *string `jsonapi:"attr,rating,omitempty"`
+
+	// Leave RatingTwenty nil to keep the current rating. Pass &entry.RatingTwenty
+	// to copy a rating from a LibraryEntry, or new(*int) to clear it.
+	RatingTwenty **int `jsonapi:"attr,ratingTwenty,omitempty"`
 }
 
 // Update applies changes to a library entry and returns the updated entry.

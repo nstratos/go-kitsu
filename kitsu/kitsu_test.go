@@ -90,6 +90,7 @@ func TestClient_NewRequest(t *testing.T) {
 }
 
 func TestClient_NewRequest_encode(t *testing.T) {
+	rating := 15
 	var tests = []struct {
 		in  interface{}
 		out string
@@ -97,6 +98,18 @@ func TestClient_NewRequest_encode(t *testing.T) {
 		{
 			&Anime{ID: "1"},
 			`{"data":{"type":"anime","id":"1"}}` + "\n",
+		},
+		{
+			&LibraryEntry{RatingTwenty: &rating},
+			`{"data":{"type":"libraryEntries","attributes":{"ratingTwenty":15}}}` + "\n",
+		},
+		{
+			&LibraryEntryUpdate{ID: "1", RatingTwenty: new(*int)},
+			`{"data":{"type":"libraryEntries","id":"1","attributes":{"ratingTwenty":null}}}` + "\n",
+		},
+		{
+			&LibraryEntryUpdate{ID: "1", Progress: new(int)},
+			`{"data":{"type":"libraryEntries","id":"1","attributes":{"progress":0}}}` + "\n",
 		},
 	}
 	c := NewClient(nil)

@@ -98,7 +98,6 @@ func TestLibraryService_Show_decodeAttributes(t *testing.T) {
 		Notes:          "",
 		Private:        false,
 		UpdatedAt:      "2014-05-14T11:54:26.310Z",
-		Rating:         "0.0",
 		User: &User{
 			ID:   "43133",
 			Name: "predator914",
@@ -176,7 +175,7 @@ func TestLibraryService_List(t *testing.T) {
 		            "startedAt":null,
 		            "finishedAt":"2016-09-06T06:23:05.771Z",
 		            "rating":"3.5",
-		            "ratingTwenty":14
+		            "ratingTwenty":15
 		         }
 		      },
 		      {
@@ -228,6 +227,7 @@ func TestLibraryService_List(t *testing.T) {
 		t.Errorf("Library.List returned error: %v", err)
 	}
 
+	firstRating, secondRating := 15, 20
 	want := []*LibraryEntry{
 		{
 			ID:             "747296",
@@ -238,7 +238,7 @@ func TestLibraryService_List(t *testing.T) {
 			Notes:          "",
 			Private:        false,
 			UpdatedAt:      "2016-09-06T06:23:05.771Z",
-			Rating:         "3.5",
+			RatingTwenty:   &firstRating,
 		},
 		{
 			ID:             "747297",
@@ -249,7 +249,7 @@ func TestLibraryService_List(t *testing.T) {
 			Notes:          "you should watch it",
 			Private:        false,
 			UpdatedAt:      "2016-04-14T00:56:32.652Z",
-			Rating:         "5.0",
+			RatingTwenty:   &secondRating,
 		},
 	}
 	if !reflect.DeepEqual(got, want) {
@@ -334,10 +334,11 @@ func TestLibraryService_Create(t *testing.T) {
 		fmt.Fprint(w, serverResponse)
 	})
 
+	rating := 2
 	newEntry := &LibraryEntry{
-		Status:   LibraryEntryStatusCurrent,
-		Progress: 4,
-		Rating:   "0.5",
+		Status:       LibraryEntryStatusCurrent,
+		Progress:     4,
+		RatingTwenty: &rating,
 		User: &User{
 			ID: "183388",
 		},
@@ -352,11 +353,11 @@ func TestLibraryService_Create(t *testing.T) {
 	}
 
 	want := &LibraryEntry{
-		ID:        "20181115",
-		Status:    LibraryEntryStatusCurrent,
-		Progress:  4,
-		Rating:    "0.5",
-		UpdatedAt: "2018-02-19T17:44:36.911Z",
+		ID:           "20181115",
+		Status:       LibraryEntryStatusCurrent,
+		Progress:     4,
+		RatingTwenty: &rating,
+		UpdatedAt:    "2018-02-19T17:44:36.911Z",
 	}
 	deepEqual(t, got, want, "create library return mismatch")
 }
@@ -390,29 +391,30 @@ func TestLibraryService_Update(t *testing.T) {
 				"type": "libraryEntries",
 				"id":   "1644",
 				"attributes": map[string]interface{}{
-					"progress": float64(0),
-					"private":  false,
-					"notes":    "",
-					"rating":   "3.5",
+					"progress":     float64(0),
+					"private":      false,
+					"notes":        "",
+					"ratingTwenty": float64(15),
 				},
 			},
 		}
 		deepEqual(t, body, want, "update request mismatch")
-		fmt.Fprint(w, `{"data":{"type":"libraryEntries","id":"1644","attributes":{"status":"planned","rating":"3.5"}}}`)
+		fmt.Fprint(w, `{"data":{"type":"libraryEntries","id":"1644","attributes":{"status":"planned","ratingTwenty":15}}}`)
 	})
 
-	progress, private, notes, rating := 0, false, "", "3.5"
+	progress, private, notes, rating := 0, false, "", 15
+	ratingTwenty := &rating
 	got, _, err := client.Library.Update(&LibraryEntryUpdate{
-		ID:       "1644",
-		Progress: &progress,
-		Private:  &private,
-		Notes:    &notes,
-		Rating:   &rating,
+		ID:           "1644",
+		Progress:     &progress,
+		Private:      &private,
+		Notes:        &notes,
+		RatingTwenty: &ratingTwenty,
 	}, Include("anime"))
 	if err != nil {
 		t.Fatalf("Library.Update returned error: %v", err)
 	}
-	deepEqual(t, got, &LibraryEntry{ID: "1644", Status: LibraryEntryStatusPlanned, Rating: "3.5"}, "updated entry mismatch")
+	deepEqual(t, got, &LibraryEntry{ID: "1644", Status: LibraryEntryStatusPlanned, RatingTwenty: &rating}, "updated entry mismatch")
 }
 
 func TestLibraryService_Update_missingID(t *testing.T) {

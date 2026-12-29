@@ -155,10 +155,11 @@ func TestLibraryServiceIntegration(t *testing.T) {
 	}
 
 	// Add a new library entry.
+	rating := 2
 	newEntry := &kitsu.LibraryEntry{
-		Status:   kitsu.LibraryEntryStatusCurrent,
-		Progress: 4,
-		Rating:   "0.5",
+		Status:       kitsu.LibraryEntryStatusCurrent,
+		Progress:     4,
+		RatingTwenty: &rating,
 		User: &kitsu.User{
 			ID: testAccountID,
 		},
