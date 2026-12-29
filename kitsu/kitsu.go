@@ -29,6 +29,7 @@ type Client struct {
 	common service
 
 	Anime   *AnimeService
+	Episode *EpisodeService
 	User    *UserService
 	Library *LibraryService
 }
@@ -49,6 +50,7 @@ func NewClient(httpClient *http.Client) *Client {
 	c.common.client = c
 
 	c.Anime = (*AnimeService)(&c.common)
+	c.Episode = (*EpisodeService)(&c.common)
 	c.User = (*UserService)(&c.common)
 	c.Library = (*LibraryService)(&c.common)
 

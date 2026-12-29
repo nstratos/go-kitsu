@@ -9,6 +9,50 @@ import (
 	"testing"
 )
 
+func TestAnimeService_Trending(t *testing.T) {
+	setup()
+	defer teardown()
+
+	mux.HandleFunc("/"+defaultAPIVersion+"trending/anime", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, "GET")
+		testHeader(t, r, "Accept", defaultMediaType)
+		testFormValues(t, r, values{"page[limit]": "2"})
+		fmt.Fprint(w, `{"data":[{"type":"anime","id":"7"},{"type":"anime","id":"3"}]}`)
+	})
+
+	got, _, err := client.Anime.Trending(Limit(2))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || got[0].ID != "7" || got[1].ID != "3" {
+		t.Errorf("Anime.Trending = %+v, want IDs 7 and 3 in order", got)
+	}
+}
+
+func TestAnimeService_Show_episodes(t *testing.T) {
+	setup()
+	defer teardown()
+
+	mux.HandleFunc("/"+defaultAPIVersion+"anime/7", func(w http.ResponseWriter, r *http.Request) {
+		testFormValues(t, r, values{"include": "episodes"})
+		fmt.Fprint(w, `{
+			"data":{"type":"anime","id":"7","relationships":{
+				"episodes":{"data":[{"type":"episodes","id":"27"}]}
+			}},
+			"included":[{"type":"episodes","id":"27","attributes":{"number":1}}]
+		}`)
+	})
+
+	got, _, err := client.Anime.Show("7", Include("episodes"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := &Anime{ID: "7", Episodes: []*Episode{{ID: "27", Number: 1}}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("Anime.Show = %+v, want %+v", got, want)
+	}
+}
+
 func TestAnimeService_Show(t *testing.T) {
 	setup()
 	defer teardown()
