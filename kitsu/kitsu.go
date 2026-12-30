@@ -26,6 +26,9 @@ type Client struct {
 
 	BaseURL *url.URL
 
+	Manga   *MangaService
+	Chapter *ChapterService
+
 	common service
 
 	Category *CategoryService
@@ -53,6 +56,8 @@ func NewClient(httpClient *http.Client) *Client {
 	c.Anime = (*AnimeService)(&c.common)
 	c.User = (*UserService)(&c.common)
 	c.Library = (*LibraryService)(&c.common)
+	c.Manga = (*MangaService)(&c.common)
+	c.Chapter = (*ChapterService)(&c.common)
 
 	return c
 }

@@ -33,13 +33,14 @@ currently implemented by this package.
   - [ ] Delete
 - [ ] Categories
 - [ ] Category Favorites
-- [ ] Chapters
+- [x] Chapters (show, list)
 - [ ] Drama
 - [ ] Episodes
 - [ ] Franchises
 - [ ] Genres
 - [ ] Installments
-- [ ] Manga
+- [x] Manga (show, list)
+- [x] Trending manga
 - [ ] Mappings
 - [ ] Media Follows
 - [ ] Media Relationships
