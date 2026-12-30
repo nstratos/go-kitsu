@@ -35,7 +35,10 @@ currently implemented by this package.
 - [ ] Category Favorites
 - [ ] Chapters
 - [ ] Drama
-- [ ] Episodes
+- [x] Episodes
+  - [x] Show
+  - [x] List
+- [x] Trending Anime
 - [ ] Franchises
 - [ ] Genres
 - [ ] Installments

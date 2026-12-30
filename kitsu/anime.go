@@ -164,6 +164,7 @@ type Anime struct {
 	// --- Relationships ---
 
 	Genres     []*Genre          `jsonapi:"relation,genres,omitempty"`
+	Episodes   []*Episode        `jsonapi:"relation,episodes,omitempty"`
 	Mappings   []*Mapping        `jsonapi:"relation,mappings,omitempty"`
 	Staff      []*AnimeStaff     `jsonapi:"relation,animeStaff,omitempty"`
 	Characters []*AnimeCharacter `jsonapi:"relation,animeCharacters,omitempty"`
@@ -277,8 +278,15 @@ func (s *AnimeService) Show(animeID string, opts ...URLOption) (*Anime, *Respons
 // List returns a list of Anime. Optional parameters can be specified to filter
 // the search results and control pagination, sorting etc.
 func (s *AnimeService) List(opts ...URLOption) ([]*Anime, *Response, error) {
-	u := defaultAPIVersion + "anime"
+	return s.list(defaultAPIVersion+"anime", opts...)
+}
 
+// Trending returns the anime currently trending on Kitsu.
+func (s *AnimeService) Trending(opts ...URLOption) ([]*Anime, *Response, error) {
+	return s.list(defaultAPIVersion+"trending/anime", opts...)
+}
+
+func (s *AnimeService) list(u string, opts ...URLOption) ([]*Anime, *Response, error) {
 	req, err := s.client.NewRequest("GET", u, nil, opts...)
 	if err != nil {
 		return nil, nil, err
