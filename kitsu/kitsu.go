@@ -32,6 +32,11 @@ type Client struct {
 	Anime    *AnimeService
 	User     *UserService
 	Library  *LibraryService
+
+	MediaRelationship *MediaService[MediaRelationship]
+	Mapping           *MediaService[Mapping]
+	Franchise         *MediaService[Franchise]
+	Installment       *MediaService[Installment]
 }
 
 type service struct {
@@ -53,6 +58,11 @@ func NewClient(httpClient *http.Client) *Client {
 	c.Anime = (*AnimeService)(&c.common)
 	c.User = (*UserService)(&c.common)
 	c.Library = (*LibraryService)(&c.common)
+
+	c.MediaRelationship = &MediaService[MediaRelationship]{c, "media-relationships"}
+	c.Mapping = &MediaService[Mapping]{c, "mappings"}
+	c.Franchise = &MediaService[Franchise]{c, "franchises"}
+	c.Installment = &MediaService[Installment]{c, "installments"}
 
 	return c
 }
@@ -252,6 +262,10 @@ func newResponse(r *http.Response) *Response {
 //
 // Do closes the response body on return.
 func (c *Client) Do(req *http.Request, v any) (*Response, error) {
+	return c.do(req, v, jsonapi.Decode)
+}
+
+func (c *Client) do(req *http.Request, v any, decode func(io.Reader, any) (jsonapi.Offset, error)) (*Response, error) {
 
 	// Do HTTP request.
 	dumpRequest(req, true) // only when built with -tags=debug
@@ -275,7 +289,7 @@ func (c *Client) Do(req *http.Request, v any) (*Response, error) {
 	}
 
 	// Decode response body to v.
-	o, err := jsonapi.Decode(resp.Body, v)
+	o, err := decode(resp.Body, v)
 	if err != nil {
 		return newResponse(resp), err
 	}
