@@ -22,4 +22,6 @@ type Mapping struct {
 	ExternalSite string `jsonapi:"attr,externalSite,omitempty"`
 
 	ExternalID string `jsonapi:"attr,externalId,omitempty"`
+
+	Item *MediaReference
 }
